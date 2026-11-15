@@ -47,26 +47,35 @@ export function useSearchResults<T>(data: T[], searchString: string): T[] {
 
 /**
  * Performs client-side filtering of appointments based on the selected
- * statuses and the search string.
+ * statuses, the search string, and an optional current-provider filter.
  * The search string matches on the following:
  * case-insensitive partial match on patient name
  * case-insensitive partial match on the primary patient identifier
- * case-insensitive exact match on any of the patient identifiers
  * @param {Appointment[]} data - The array of data to filter
  * @param {string} searchString - The string to search for in the data
  * @param {Array<AppointmentStatus>} selectedAppointmentStatuses - The array of selected appointment statuses to filter by
+ * @param {boolean} filterByCurrentProvider - When true, only appointments where currentProviderUuid appears in the providers array are shown
+ * @param {string} [currentProviderUuid] - The uuid of the currently logged-in provider
  * @returns {Appointment[]} The filtered array of data
  */
 export function useAppointmentSearchResults(
   data: Appointment[],
   searchString: string,
   selectedAppointmentStatuses: Array<AppointmentStatus>,
+  filterByCurrentProvider: boolean = false,
+  currentProviderUuid?: string,
 ): Appointment[] {
   return useMemo(
     () =>
       data.filter((appointment) => {
         if (selectedAppointmentStatuses.length > 0 && !selectedAppointmentStatuses.includes(appointment.status)) {
           return false;
+        }
+
+        if (filterByCurrentProvider && currentProviderUuid) {
+          if (appointment.providers?.[0]?.uuid !== currentProviderUuid) {
+            return false;
+          }
         }
 
         if (searchString && searchString.trim() !== '') {
@@ -82,7 +91,7 @@ export function useAppointmentSearchResults(
           return true;
         }
       }),
-    [searchString, data, selectedAppointmentStatuses],
+    [searchString, data, selectedAppointmentStatuses, filterByCurrentProvider, currentProviderUuid],
   );
 }
 

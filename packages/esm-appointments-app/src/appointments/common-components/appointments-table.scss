@@ -166,3 +166,15 @@ html[dir='rtl'] {
   @include type.type-style('body-compact-01');
   color: $text-02;
 }
+
+.toggleWrapper {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 layout.$spacing-05;
+  border-left: 1px solid $ui-03;
+
+  :global(.cds--toggle__appearance) {
+    margin-top: 0;
+  }
+}

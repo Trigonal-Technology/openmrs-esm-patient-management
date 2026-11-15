@@ -4,6 +4,7 @@ import { type AppointmentStatus } from './types';
 interface AppointmentsStore {
   appointmentServiceTypes: Array<string>;
   selectedAppointmentStatuses: Array<AppointmentStatus>;
+  filterByCurrentProvider: boolean;
 }
 
 export const appointmentsStore = createGlobalStore<AppointmentsStore>(
@@ -11,6 +12,7 @@ export const appointmentsStore = createGlobalStore<AppointmentsStore>(
   {
     appointmentServiceTypes: [],
     selectedAppointmentStatuses: [],
+    filterByCurrentProvider: true,
   },
   'sessionStorage',
 );
@@ -21,6 +23,9 @@ export const storeActions = {
   },
   setSelectedAppointmentStatuses(_, selectedAppointmentStatuses: Array<AppointmentStatus>) {
     return { selectedAppointmentStatuses };
+  },
+  setFilterByCurrentProvider(_, filterByCurrentProvider: boolean) {
+    return { filterByCurrentProvider };
   },
 } satisfies Actions<AppointmentsStore>;
 

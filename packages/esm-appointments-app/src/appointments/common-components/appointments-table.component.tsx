@@ -26,6 +26,7 @@ import {
   TableToolbarContent,
   TableToolbarSearch,
   Tile,
+  Toggle,
 } from '@carbon/react';
 import { Calendar, Download, Video } from '@carbon/react/icons';
 import {
@@ -40,6 +41,7 @@ import {
   usePagination,
   showModal,
   TableBatchActions,
+  useSession,
 } from '@openmrs/esm-framework';
 import { exportAppointmentsToSpreadsheet } from '../../helpers/excel';
 import { AppointmentStatus, type Appointment } from '../../types';
@@ -62,10 +64,12 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({ appointments, isL
   const { t } = useTranslation();
   const [pageSize, setPageSize] = useState(25);
   const [searchString, setSearchString] = useState('');
-  const { selectedAppointmentStatuses, setSelectedAppointmentStatuses } = useAppointmentsStore();
+  const { selectedAppointmentStatuses, setSelectedAppointmentStatuses, filterByCurrentProvider, setFilterByCurrentProvider } = useAppointmentsStore();
+  const session = useSession();
+  const currentProviderUuid = session?.currentProvider?.uuid;
   const config = useConfig<ConfigObject>();
   const { appointmentsTableColumns } = config;
-  const searchResults = useAppointmentSearchResults(appointments, searchString, selectedAppointmentStatuses);
+  const searchResults = useAppointmentSearchResults(appointments, searchString, selectedAppointmentStatuses, filterByCurrentProvider, currentProviderUuid);
   const { results, goTo, currentPage } = usePagination(searchResults, pageSize);
   const { customPatientChartUrl, patientIdentifierType } = useConfig<ConfigObject>();
   const [selectedAppointmentUuids, setSelectedAppointmentUuids] = useState(new Set<string>());
@@ -221,6 +225,20 @@ const AppointmentsTable: React.FC<AppointmentsTableProps> = ({ appointments, isL
                       persistent
                       size={responsiveSize}
                     />
+                    {currentProviderUuid && (
+                      <div className={styles.toggleWrapper}>
+                        <Toggle
+                          id="myAppointmentsToggle"
+                          size="sm"
+                          hideLabel
+                          labelA={t('allAppointments', 'All')}
+                          labelB={t('myAppointments', 'Mine')}
+                          labelText={t('filterByProvider', 'My appointments')}
+                          toggled={filterByCurrentProvider}
+                          onToggle={(checked) => setFilterByCurrentProvider(checked)}
+                        />
+                      </div>
+                    )}
                     <MultiSelect
                       id="statusMultiSelect"
                       size={responsiveSize}
